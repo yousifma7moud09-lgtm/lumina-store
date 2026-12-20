@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لومينا ستور | ملابس رجالي وحريمي وأطفال</title>
+<meta name="description" content="لومينا ستور — متجر ملابس عربي: هودي، تيشيرتات، جاكيتات وملابس أطفال. جودة عالية وأسعار مناسبة وتوصيل لكل المحافظات.">
+<meta name="theme-color" content="#050607">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2306b6d4'/%3E%3Ctext x='16' y='23' font-family='Arial' font-size='18' font-weight='bold' fill='%23050607' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<div class="grid-bg" aria-hidden="true"></div>
+
+<header class="site-header" id="header">
+  <div class="container header-inner">
+    <a class="brand" href="#top" aria-label="لومينا ستور">
+      <span class="brand-mark">L</span>
+      <span class="brand-text" dir="ltr">LUMINA<em>STORE</em></span>
+    </a>
+
+    <nav class="nav" id="nav" aria-label="القائمة الرئيسية">
+      <a href="#top" class="nav-link is-active">الرئيسية</a>
+      <a href="#shop" class="nav-link">متجرنا</a>
+      <a href="#best" class="nav-link">الأكثر مبيعًا</a>
+      <a href="#faq" class="nav-link">الأسئلة الشائعة</a>
+      <a href="#contact" class="nav-link">اتصل بنا</a>
+    </nav>
+
+    <div class="header-actions">
+      <button class="icon-btn" id="accountBtn" type="button" aria-label="حسابي">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.4 0-8 2.5-8 5.5V21h16v-1.5c0-3-3.6-5.5-8-5.5Z"/></svg>
+      </button>
+      <button class="icon-btn cart-btn" id="cartBtn" type="button" aria-label="سلة المشتريات">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h-3v2h1.7l2.6 10.2A2 2 0 0 0 10.2 18h8.4v-2h-8.4L9.9 14h8.6a2 2 0 0 0 1.9-1.4L22 6H6.4L6 4H3Z"/><circle cx="10" cy="21" r="1.6"/><circle cx="18.5" cy="21" r="1.6"/></svg>
+        <span class="cart-count" id="cartCount">0</span>
+      </button>
+      <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="فتح القائمة" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="container hero-inner">
+      <span class="badge"><span class="dot"></span>تشكيلة شتاء 2026 وصلت</span>
+      <h1>اكتشف <span class="grad">تشكيلتنا الجديدة</span></h1>
+      <p class="hero-sub">قطع مختارة بعناية لكل العيلة — رجالي، حريمي، وأطفال. خامات مريحة، أسعار في المتناول، وتوصيل لكل المحافظات.</p>
+      <div class="hero-actions">
+        <a href="#shop" class="btn btn-primary">تسوق الآن</a>
+        <a href="#best" class="btn btn-ghost">الأكثر مبيعًا</a>
+      </div>
+      <ul class="hero-stats">
+        <li><strong>+120</strong><span>موديل متاح</span></li>
+        <li><strong>2-4</strong><span>أيام للتوصيل</span></li>
+        <li><strong>14</strong><span>يوم استبدال</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="shop">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">متجرنا</h2>
+          <p class="section-sub">اختار الفئة اللي تناسبك وابدأ التسوق</p>
+        </div>
+        <div class="filters" id="filters" role="tablist" aria-label="تصفية المنتجات">
+          <button class="filter is-active" type="button" data-filter="all" role="tab" aria-selected="true">الكل</button>
+          <button class="filter" type="button" data-filter="men" role="tab" aria-selected="false">رجالي</button>
+          <button class="filter" type="button" data-filter="women" role="tab" aria-selected="false">حريمي</button>
+          <button class="filter" type="button" data-filter="kids" role="tab" aria-selected="false">أطفال</button>
+        </div>
+      </div>
+      <div class="product-grid" id="productGrid"></div>
+      <p class="empty-state" id="emptyState" hidden>مفيش منتجات في القسم ده دلوقتي.</p>
+    </div>
+  </section>
+
+  <section class="section section-best" id="best">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">الأكثر مبيعًا</h2>
+          <p class="section-sub">القطع اللي العملاء بيرجعوا ليها تاني</p>
+        </div>
+        <span class="section-tag">اختيار العملاء</span>
+      </div>
+      <div class="product-grid" id="bestGrid"></div>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="container faq-wrap">
+      <div class="faq-intro">
+        <h2 class="section-title">الأسئلة الشائعة</h2>
+        <p class="section-sub">كل اللي محتاج تعرفه قبل ما تطلب. لو لقيت سؤال مش موجود، كلّمنا على واتساب ونجاوبك في دقايق.</p>
+        <a class="btn btn-ghost btn-sm" href="#contact">تواصل معنا</a>
+      </div>
+      <div class="accordion" id="accordion">
+        <div class="acc-item">
+          <button class="acc-head" type="button" aria-expanded="false">
+            <span>إزاي أطلب من الموقع؟</span>
+            <span class="acc-icon" aria-hidden="true"></span>
+          </button>
+          <div class="acc-body"><p>اختار القطعة اللي عجبتك، اضغط «أضف للسلة»، وبعدها افتح السلة واضغط «إتمام الطلب». هنبعتلك رسالة واتساب بتأكيد الطلب والعنوان، والدفع عند الاستلام.</p></div>
+        </div>
+        <div class="acc-item">
+          <button class="acc-head" type="button" aria-expanded="false">
+            <span>التوصيل بياخد قد إيه؟</span>
+            <span class="acc-icon" aria-hidden="true"></span>
+          </button>
+          <div class="acc-body"><p>من ٢ لـ٤ أيام عمل داخل المحافظات، والقاهرة والإسكندرية غالبًا يوم أو يومين. رسوم التوصيل ٥٠ جنيه، ومجاني للطلبات فوق ١٠٠٠ جنيه.</p></div>
+        </div>
+        <div class="acc-item">
+          <button class="acc-head" type="button" aria-expanded="false">
+            <span>أقدر أستبدل أو أرجّع؟</span>
+            <span class="acc-icon" aria-hidden="true"></span>
+          </button>
+          <div class="acc-body"><p>أيوه، خلال ١٤ يوم من الاستلام بشرط إن القطعة ما اتلبستش والتابلوه لسه موجود. كلّمنا على واتساب ونرتّب الاستبدال أو الاسترجاع.</p></div>
+        </div>
+        <div class="acc-item">
+          <button class="acc-head" type="button" aria-expanded="false">
+            <span>طرق الدفع إيه؟</span>
+            <span class="acc-icon" aria-hidden="true"></span>
+          </button>
+          <div class="acc-body"><p>الدفع عند الاستلام، أو تحويل على فودافون كاش / إنستاباي قبل الشحن. لو حوّلت، ابعت صورة التحويل على واتساب.</p></div>
+        </div>
+        <div class="acc-item">
+          <button class="acc-head" type="button" aria-expanded="false">
+            <span>إزاي أعرف المقاس المناسب؟</span>
+            <span class="acc-icon" aria-hidden="true"></span>
+          </button>
+          <div class="acc-body"><p>كل منتج فيه جدول مقاسات بالسنتمتر. لو بين مقاسين، خد الأكبر للهودي والجاكيت، والأصغر للتيشيرت. وفي الوصف مكتوب لو الموديل واسع ولا ضيّق.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-contact" id="contact">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">اتصل بنا</h2>
+          <p class="section-sub">إحنا هنا نساعدك في أي وقت</p>
+        </div>
+      </div>
+      <div class="contact-grid">
+        <div class="contact-card">
+          <h3>تواصل معنا عبر منصاتنا</h3>
+          <a class="contact-row" href="#" data-social="whatsapp">
+            <span class="c-ico wa"><svg viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 18.13a8.2 8.2 0 0 1-4.19-1.14l-.3-.18-3.11.82.83-3.04-.2-.31a8.18 8.18 0 0 1-1.26-4.37c0-4.54 3.7-8.23 8.24-8.23 2.2 0 4.27.86 5.82 2.41a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.21-8.24 8.21Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.38-1.72-.15-.25-.02-.39.11-.51.11-.11.25-.29.37-.44.12-.14.16-.25.25-.41.08-.17.04-.31-.02-.44-.06-.12-.56-1.34-.76-1.83-.2-.48-.4-.42-.56-.43h-.48c-.16 0-.42.06-.64.31-.22.25-.84.82-.84 2 0 1.18.86 2.32.98 2.48.12.17 1.69 2.58 4.1 3.62.57.25 1.02.39 1.37.5.58.18 1.1.16 1.51.1.46-.07 1.42-.58 1.62-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.47-.28Z"/></svg></span>
+            <span class="c-label">واتساب</span>
+            <span class="c-value" dir="ltr">+20 100 000 0000</span>
+          </a>
+          <a class="contact-row" href="#" data-social="instagram">
+            <span class="c-ico ig"><svg viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.9.07 1.2.06 1.9.25 2.3.42.6.23 1 .5 1.5 1 .5.5.8.9 1 1.5.17.4.36 1.1.42 2.3.06 1.3.07 1.7.07 4.9s0 3.6-.07 4.9c-.06 1.2-.25 1.9-.42 2.3-.23.6-.5 1-1 1.5-.5.5-.9.8-1.5 1-.4.17-1.1.36-2.3.42-1.3.06-1.7.07-4.9.07s-3.6 0-4.9-.07c-1.2-.06-1.9-.25-2.3-.42-.6-.23-1-.5-1.5-1-.5-.5-.8-.9-1-1.5-.17-.4-.36-1.1-.42-2.3C2.2 15.6 2.2 15.2 2.2 12s0-3.6.07-4.9c.06-1.2.25-1.9.42-2.3.23-.6.5-1 1-1.5.5-.5.9-.8 1.5-1 .4-.17 1.1-.36 2.3-.42C8.4 2.2 8.8 2.2 12 2.2Zm0 3.4a6.4 6.4 0 1 0 0 12.8 6.4 6.4 0 0 0 0-12.8Zm0 2.2a4.2 4.2 0 1 1 0 8.4 4.2 4.2 0 0 1 0-8.4Zm6.6-2.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z"/></svg></span>
+            <span class="c-label">إنستجرام</span>
+            <span class="c-value" dir="ltr">@lumina.store</span>
+          </a>
+          <a class="contact-row" href="#" data-social="facebook">
+            <span class="c-ico fb"><svg viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.7-3.9 1.1 0 2.2.2 2.2.2v2.4h-1.2c-1.2 0-1.6.8-1.6 1.6V12h2.7l-.4 2.9h-2.3v7A10 10 0 0 0 22 12Z"/></svg></span>
+            <span class="c-label">فيسبوك</span>
+            <span class="c-value" dir="ltr">Lumina Store</span>
+          </a>
+          <a class="contact-row" href="#" data-social="tiktok">
+            <span class="c-ico tk"><svg viewBox="0 0 24 24"><path d="M16.6 2h-3v13.2a2.6 2.6 0 1 1-2.2-2.6V9.5a5.7 5.7 0 1 0 5.2 5.7V8.9a6.5 6.5 0 0 0 3.7 1.2V7.1a3.7 3.7 0 0 1-3.7-3.7V2Z"/></svg></span>
+            <span class="c-label">تيك توك</span>
+            <span class="c-value" dir="ltr">@lumina.store</span>
+          </a>
+        </div>
+        <div class="contact-card">
+          <h3>تفاصيل العمل والموقع</h3>
+          <div class="info-row">
+            <span class="info-ico"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 5v5.6l4 2.3-1 1.7-5-2.9V7h2Z"/></svg></span>
+            <div><strong>مواعيد العمل</strong><p>السبت - الخميس: ١١ ص - ١١ م<br>الجمعة: ٢ م - ١١ م</p></div>
+          </div>
+          <div class="info-row">
+            <span class="info-ico"><svg viewBox="0 0 24 24"><path d="M6.6 2h3l1.5 4-2 1.4a12 12 0 0 0 5.5 5.5L16 11l4 1.5v3a2.5 2.5 0 0 1-2.7 2.5A16.5 16.5 0 0 1 4.1 4.7 2.5 2.5 0 0 1 6.6 2Z"/></svg></span>
+            <div><strong>رقم الهاتف والواتساب</strong><p dir="ltr">+20 100 000 0000</p></div>
+          </div>
+          <div class="info-row">
+            <span class="info-ico"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg></span>
+            <div><strong>عنوان المتجر</strong><p>٢٧ شارع سعد زغلول، الإسكندرية<br><span class="muted">(العنوان والمواعيد للتجربة — عدّلها من الملف)</span></p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p>© <span id="year">2026</span> لومينا ستور — كل الحقوق محفوظة.</p>
+    <p class="footer-made">تصميم وتطوير: يوسف محمود</p>
+  </div>
+</footer>
+
+<div class="overlay" id="overlay" hidden></div>
+
+<aside class="cart-drawer" id="cartDrawer" aria-hidden="true" aria-label="سلة المشتريات">
+  <div class="cart-head">
+    <h3>سلة المشتريات</h3>
+    <button class="icon-btn" id="closeCart" type="button" aria-label="إغلاق السلة">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7 4.3 4.3l6.3 6.3 6.3-6.3z"/></svg>
+    </button>
+  </div>
+  <div class="cart-body" id="cartBody"></div>
+  <div class="cart-foot" id="cartFoot">
+    <div class="cart-line"><span>الإجمالي</span><strong id="cartTotal">0 ج.م</strong></div>
+    <button class="btn btn-primary btn-block" id="checkoutBtn" type="button">إتمام الطلب</button>
+    <p class="cart-note">الدفع عند الاستلام • توصيل لكل المحافظات</p>
+  </div>
+</aside>
+
+<div class="modal" id="loginModal" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <button class="modal-close" id="closeLogin" type="button" aria-label="إغلاق">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7 4.3 4.3l6.3 6.3 6.3-6.3z"/></svg>
+    </button>
+    <div class="modal-avatar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.4 0-8 2.5-8 5.5V21h16v-1.5c0-3-3.6-5.5-8-5.5Z"/></svg>
+    </div>
+    <h3 id="loginTitle">تسجيل الدخول</h3>
+    <p class="modal-sub">أهلاً بيك تاني، سجّل دخولك تكمّل تسوقك وتحفظ طلباتك.</p>
+    <form id="loginForm" novalidate>
+      <label class="field">البريد الإلكتروني
+        <input type="email" id="loginEmail" autocomplete="email" placeholder="name@example.com" required>
+      </label>
+      <label class="field">كلمة المرور
+        <input type="password" id="loginPass" autocomplete="current-password" placeholder="••••••••" required>
+      </label>
+      <p class="form-error" id="loginError" hidden></p>
+      <button class="btn btn-primary btn-block" type="submit">دخول</button>
+      <button class="btn btn-ghost btn-block" type="button" id="guestBtn">دخول كزائر</button>
+      <p class="modal-note">النسخة دي تجريبية — مفيش سيرفر، والبيانات بتتحفظ على جهازك بس.</p>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/js/app.js"></script>
+</body>
+</html>
