@@ -4,17 +4,18 @@
 (function () {
   "use strict";
 
-  /* ---------- إعدادات المتجر (عدّل من هنا) ---------- */
+  /* ---------- إعدادات المتجر (من config.js) ---------- */
+  const CFG = window.LUMINA_CONFIG || {};
   const STORE = {
-    whatsapp: "201000000000",           // رقم واتساب المتجر بصيغة دولية بدون +
-    instagram: "https://instagram.com/lumina.store",
-    facebook: "https://facebook.com/lumina.store",
-    tiktok: "https://tiktok.com/@lumina.store",
-    currency: "ج.م"
+    whatsapp: CFG.WHATSAPP || "201000000000",
+    instagram: CFG.INSTAGRAM || "https://instagram.com/lumina.store",
+    facebook: CFG.FACEBOOK || "https://facebook.com/lumina.store",
+    tiktok: CFG.TIKTOK || "https://tiktok.com/@lumina.store",
+    currency: CFG.CURRENCY || "ج.م"
   };
 
-  /* ---------- المنتجات ---------- */
-  const PRODUCTS = [
+  /* ---------- المنتجات الافتراضية ---------- */
+  const DEFAULT_PRODUCTS = [
     { id: "p1",  name: "هودي رمادي بقبعة",         cat: "men",   price: 450, img: "hoodie-grey.jpg",     tag: "الأكثر مبيعًا" },
     { id: "p2",  name: "سويت شيرت أبيض",            cat: "men",   price: 390, img: "sweatshirt-white.jpg", tag: "" },
     { id: "p3",  name: "تيشيرت أبيض أساسي",         cat: "men",   price: 250, img: "tee-white.jpg",        tag: "" },
@@ -29,17 +30,46 @@
     { id: "p12", name: "جاكيت مطر للأطفال",         cat: "kids",  price: 350, img: "kids-rain.jpg",        tag: "جديد" }
   ];
 
-  const BEST = ["p1", "p8", "p4"];
+  let PRODUCTS = DEFAULT_PRODUCTS.slice();
+
+  const PRODUCTS_URL = "data/products.json";
+  const DRAFT_KEY = "lumina-products-v1";
   const CAT_LABEL = { men: "رجالي", women: "حريمي", kids: "أطفال" };
   const IMG = "assets/img/";
   const CART_KEY = "lumina-cart";
   const USER_KEY = "lumina-user";
 
+  function visibleProducts() {
+    return PRODUCTS.filter(function (p) { return p.active !== false; });
+  }
+
+  function bestIds() {
+    const list = visibleProducts();
+    const tagged = list.filter((p) => p.tag === "الأكثر مبيعًا").map((p) => p.id);
+    return (tagged.length ? tagged : list.map((p) => p.id)).slice(0, 3);
+  }
+
   /* ---------- أدوات مساعدة ---------- */
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-  const money = (n) => n.toLocaleString("en-US") + " " + STORE.currency;
+  const money = (n) => Number(n || 0).toLocaleString("en-US") + " " + STORE.currency;
   const byId = (id) => PRODUCTS.find((p) => p.id === id);
+  const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  function offOf(p) {
+    const d = Number(p && p.discount) || 0;
+    return Math.max(0, Math.min(90, Math.round(d)));
+  }
+  function finalPrice(p) {
+    return Math.round((Number(p && p.price) || 0) * (100 - offOf(p)) / 100);
+  }
+  function imgSrc(p) {
+    const v = String((p && p.img) || "");
+    if (!v) return IMG + "hoodie-grey.jpg";
+    if (/^(https?:|data:|\/)/.test(v) || v.indexOf("/") > -1) return v;
+    return IMG + v;
+  }
 
   let toastTimer;
   function toast(msg) {
@@ -53,18 +83,22 @@
 
   /* ---------- كروت المنتجات ---------- */
   function cardHTML(p) {
+    const off = offOf(p);
     return (
       '<article class="product-card">' +
         '<div class="p-media">' +
-          (p.tag ? '<span class="p-tag">' + p.tag + "</span>" : "") +
-          '<img src="' + IMG + p.img + '" alt="' + p.name + '" loading="lazy" width="800" height="1000">' +
+          (p.tag ? '<span class="p-tag">' + esc(p.tag) + "</span>" : "") +
+          (off ? '<span class="p-off">-' + off + "%</span>" : "") +
+          '<img src="' + esc(imgSrc(p)) + '" alt="' + esc(p.name) + '" loading="lazy" width="800" height="1000">' +
         "</div>" +
         '<div class="p-body">' +
-          '<span class="p-cat">' + CAT_LABEL[p.cat] + "</span>" +
-          '<h3 class="p-name">' + p.name + "</h3>" +
+          '<span class="p-cat">' + (CAT_LABEL[p.cat] || "منتجات") + "</span>" +
+          '<h3 class="p-name">' + esc(p.name) + "</h3>" +
           '<div class="p-bottom">' +
-            '<span class="p-price">' + money(p.price) + "</span>" +
-            '<button class="add-btn" type="button" data-add="' + p.id + '">أضف للسلة</button>' +
+            '<span class="p-price">' + money(finalPrice(p)) +
+              (off ? '<s class="p-old">' + money(p.price) + "</s>" : "") +
+            "</span>" +
+            '<button class="add-btn" type="button" data-add="' + esc(p.id) + '">أضف للسلة</button>' +
           "</div>" +
         "</div>" +
       "</article>"
@@ -73,13 +107,14 @@
 
   function renderProducts(filter) {
     const grid = $("#productGrid");
-    const list = filter === "all" ? PRODUCTS : PRODUCTS.filter((p) => p.cat === filter);
+    const all = visibleProducts();
+    const list = filter === "all" ? all : all.filter((p) => p.cat === filter);
     grid.innerHTML = list.map(cardHTML).join("");
     $("#emptyState").hidden = list.length > 0;
   }
 
   function renderBest() {
-    $("#bestGrid").innerHTML = BEST.map(byId).filter(Boolean).map(cardHTML).join("");
+    $("#bestGrid").innerHTML = bestIds().map(byId).filter(Boolean).map(cardHTML).join("");
   }
 
   /* ---------- السلة ---------- */
@@ -99,7 +134,7 @@
   function cartTotal() {
     return cart.reduce((sum, i) => {
       const p = byId(i.id);
-      return sum + (p ? p.price * i.qty : 0);
+      return sum + (p ? finalPrice(p) * i.qty : 0);
     }, 0);
   }
 
@@ -119,10 +154,10 @@
         if (!p) return "";
         return (
           '<div class="cart-item">' +
-            '<img src="' + IMG + p.img + '" alt="' + p.name + '">' +
+            '<img src="' + esc(imgSrc(p)) + '" alt="' + esc(p.name) + '">' +
             '<div class="ci-info">' +
               '<div class="ci-name">' + p.name + "</div>" +
-              '<div class="ci-price">' + money(p.price * item.qty) + "</div>" +
+              '<div class="ci-price">' + money(finalPrice(p) * item.qty) + "</div>" +
               '<div class="ci-qty">' +
                 '<button class="qty-btn" type="button" data-dec="' + p.id + '" aria-label="تقليل">−</button>' +
                 "<span>" + item.qty + "</span>" +
@@ -190,7 +225,7 @@
     if (!cart.length) return;
     const lines = cart.map((i) => {
       const p = byId(i.id);
-      return p ? "• " + p.name + " × " + i.qty + " = " + money(p.price * i.qty) : "";
+      return p ? "• " + p.name + " × " + i.qty + " = " + money(finalPrice(p) * i.qty) : "";
     }).filter(Boolean);
     const msg =
       "طلب جديد من لومينا ستور\n" +
@@ -399,5 +434,58 @@
     });
   }
 
-  document.addEventListener("DOMContentLoaded", init);
+  /* ---------- تحميل المنتجات ---------- */
+  function supabaseReady() {
+    return !!(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY);
+  }
+
+  function mapRow(r) {
+    return {
+      id: String(r.id),
+      name: r.name || "",
+      cat: r.category || "men",
+      price: Number(r.price) || 0,
+      discount: Number(r.discount) || 0,
+      img: r.image_url || "",
+      tag: r.tag || "",
+      active: r.active !== false
+    };
+  }
+
+  function fetchSupabaseProducts() {
+    const base = String(CFG.SUPABASE_URL).replace(/\/+$/, "");
+    const table = CFG.TABLE || "products";
+    const url = base + "/rest/v1/" + table + "?select=*&active=eq.true&order=id.asc";
+    return fetch(url, {
+      headers: {
+        apikey: CFG.SUPABASE_ANON_KEY,
+        Authorization: "Bearer " + CFG.SUPABASE_ANON_KEY
+      },
+      cache: "no-store"
+    })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (rows) {
+        if (Array.isArray(rows)) PRODUCTS = rows.map(mapRow);
+      })
+      .catch(function () {});
+  }
+
+  function loadProducts() {
+    if (supabaseReady()) return fetchSupabaseProducts();
+    const draft = load(DRAFT_KEY, null);
+    if (Array.isArray(draft)) {
+      PRODUCTS = draft;
+      return Promise.resolve();
+    }
+    return fetch(PRODUCTS_URL, { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (Array.isArray(data)) PRODUCTS = data;
+      })
+      .catch(function () {});
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    loadProducts().then(init);
+  });
 })();
