@@ -525,7 +525,7 @@
 
     if (supabaseReady()) {
       const base = String(CFG.SUPABASE_URL).replace(/\/+$/, "");
-      return fetch(base + "/rest/v1/settings?select=*&id=eq.1", {
+      return fetch(base + "/rest/v1/settings?select=name,whatsapp,phone,address,hours,instagram,facebook,tiktok&id=eq.1", {
         headers: {
           apikey: CFG.SUPABASE_ANON_KEY,
           Authorization: "Bearer " + CFG.SUPABASE_ANON_KEY
@@ -564,7 +564,7 @@
   function fetchSupabaseProducts() {
     const base = String(CFG.SUPABASE_URL).replace(/\/+$/, "");
     const table = CFG.TABLE || "products";
-    const url = base + "/rest/v1/" + table + "?select=*&active=eq.true&order=id.asc";
+    const url = base + "/rest/v1/" + table + "?select=id,name,price,discount,image_url,category,active&active=eq.true&order=id.asc";
     return fetch(url, {
       headers: {
         apikey: CFG.SUPABASE_ANON_KEY,
