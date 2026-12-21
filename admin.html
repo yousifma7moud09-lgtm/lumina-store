@@ -54,6 +54,11 @@
   .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:18px}
   .card-h2{font-size:18px;margin-bottom:14px}
   .grid-form{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+  .field textarea{
+    width:100%;margin-top:6px;padding:12px 14px;border-radius:11px;font-family:inherit;font-size:14px;
+    background:#070a0d;border:1px solid var(--line);color:var(--text);resize:vertical;line-height:1.8;
+  }
+  .field textarea:focus{outline:0;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.12)}
   .field select{
     width:100%;margin-top:6px;padding:12px 14px;border-radius:11px;font-family:inherit;font-size:14px;
     background:#070a0d;border:1px solid var(--line);color:var(--text);
@@ -185,6 +190,47 @@
 
   <section class="plist" id="list" aria-live="polite"></section>
 
+  <section class="card" id="settingsCard">
+    <h2 class="card-h2">بيانات المتجر</h2>
+    <p class="adm-sub" style="margin-bottom:14px">
+      اللي بتعدّله هنا بيظهر في المتجر: اسم المتجر، أرقام التواصل، العنوان، المواعيد، وروابط صفحاتك — في الهيدر والفوتر وقسم «اتصل بنا» وزرار الواتساب العائم.
+    </p>
+    <form id="sForm" novalidate>
+      <div class="grid-form">
+        <label class="field">اسم المتجر
+          <input id="sName" type="text" placeholder="لومينا ستور" autocomplete="off">
+        </label>
+        <label class="field">رقم الواتساب (دولي بدون +)
+          <input id="sWhatsapp" type="text" dir="ltr" inputmode="tel" placeholder="201094234209" autocomplete="off">
+        </label>
+        <label class="field">رقم الموبايل للعرض (اختياري)
+          <input id="sPhone" type="text" dir="ltr" inputmode="tel" placeholder="+20 109 423 4209" autocomplete="off">
+        </label>
+        <label class="field">العنوان
+          <input id="sAddress" type="text" placeholder="٢٧ شارع سعد زغلول، الإسكندرية" autocomplete="off">
+        </label>
+      </div>
+      <label class="field">مواعيد العمل (كل سطر لوحده)
+        <textarea id="sHours" rows="3" placeholder="السبت - الخميس: ١١ ص - ١١ م"></textarea>
+      </label>
+      <div class="grid-form">
+        <label class="field">فيسبوك
+          <input id="sFacebook" type="url" dir="ltr" placeholder="https://facebook.com/lumina.store" autocomplete="off">
+        </label>
+        <label class="field">إنستجرام
+          <input id="sInstagram" type="url" dir="ltr" placeholder="https://instagram.com/lumina.store" autocomplete="off">
+        </label>
+        <label class="field">تيك توك
+          <input id="sTiktok" type="url" dir="ltr" placeholder="https://tiktok.com/@lumina.store" autocomplete="off">
+        </label>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit" id="sSave">حفظ البيانات</button>
+        <span class="pub-status" id="sStatus"></span>
+      </div>
+    </form>
+  </section>
+
   <section class="card" id="setupCard">
     <h2 class="card-h2" id="setupTitle">الربط بـSupabase</h2>
     <p class="adm-sub" id="setupState" style="margin-bottom:10px">…</p>
@@ -208,7 +254,24 @@
   created_at timestamptz not null default now()
 );
 
+create table if not exists settings (
+  id int primary key default 1 check (id = 1),
+  name text,
+  whatsapp text,
+  phone text,
+  address text,
+  hours text,
+  instagram text,
+  facebook text,
+  tiktok text
+);
+
 alter table products enable row level security;
+alter table settings enable row level security;
+
+create policy "settings read"   on settings for select using (true);
+create policy "settings insert" on settings for insert with check (true);
+create policy "settings update" on settings for update using (true);
 
 create policy "products read"   on products for select using (true);
 create policy "products insert" on products for insert with check (true);
@@ -239,6 +302,7 @@ create policy "products img insert" on storage.objects for insert with check (bu
 
   var CFG = window.LUMINA_CONFIG || {};
   var DRAFT_KEY = "lumina-products-v1";
+  var SETTINGS_KEY = "lumina-settings-v1";
   var IMG_DIR = "assets/img/";
   var CAT = { men: "رجالي", women: "حريمي", kids: "أطفال" };
 
@@ -256,6 +320,18 @@ create policy "products img insert" on storage.objects for insert with check (bu
     { id: "p11", name: "بذلة بيبي تريكو",         cat: "kids",  price: 300, discount: 0, img: "baby-knit.jpg",        active: true },
     { id: "p12", name: "جاكيت مطر للأطفال",       cat: "kids",  price: 350, discount: 0, img: "kids-rain.jpg",        active: true }
   ];
+
+  var DEFAULT_SETTINGS = {
+    name: "لومينا ستور",
+    whatsapp: CFG.WHATSAPP || "201000000000",
+    phone: "",
+    address: "٢٧ شارع سعد زغلول، الإسكندرية",
+    hours: "السبت - الخميس: ١١ ص - ١١ م\nالجمعة: ٢ م - ١١ م",
+    instagram: CFG.INSTAGRAM || "https://instagram.com/lumina.store",
+    facebook: CFG.FACEBOOK || "https://facebook.com/lumina.store",
+    tiktok: CFG.TIKTOK || "https://tiktok.com/@lumina.store"
+  };
+  var settings = Object.assign({}, DEFAULT_SETTINGS);
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var esc = function (v) {
@@ -752,6 +828,108 @@ create policy "products img insert" on storage.objects for insert with check (bu
     this.value = "";
   });
 
+  /* ---------- بيانات المتجر ---------- */
+  function readLocalSettings() {
+    try {
+      var raw = localStorage.getItem(SETTINGS_KEY);
+      if (!raw) return null;
+      var obj = JSON.parse(raw);
+      return obj && typeof obj === "object" ? obj : null;
+    } catch (e) { return null; }
+  }
+
+  function fillSettingsForm() {
+    var s = settings;
+    $("#sName").value = s.name || "";
+    $("#sWhatsapp").value = s.whatsapp || "";
+    $("#sPhone").value = s.phone || "";
+    $("#sAddress").value = s.address || "";
+    $("#sHours").value = s.hours || "";
+    $("#sFacebook").value = s.facebook || "";
+    $("#sInstagram").value = s.instagram || "";
+    $("#sTiktok").value = s.tiktok || "";
+  }
+
+  function readSettingsForm() {
+    return {
+      name: $("#sName").value.trim(),
+      whatsapp: $("#sWhatsapp").value.replace(/[^\d]/g, ""),
+      phone: $("#sPhone").value.trim(),
+      address: $("#sAddress").value.trim(),
+      hours: $("#sHours").value.replace(/\r/g, "").trim(),
+      facebook: $("#sFacebook").value.trim(),
+      instagram: $("#sInstagram").value.trim(),
+      tiktok: $("#sTiktok").value.trim()
+    };
+  }
+
+  function settingsStatus(msg, kind) {
+    var el = $("#sStatus");
+    el.textContent = msg;
+    el.className = "pub-status" + (kind ? " " + kind : "");
+  }
+
+  function apiLoadSettings() {
+    return fetch(sbBase() + "/rest/v1/settings?select=*&id=eq.1", { headers: sbHeaders(), cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (rows) { return (Array.isArray(rows) && rows[0]) ? rows[0] : null; });
+  }
+
+  function apiSaveSettings(obj) {
+    var row = {
+      id: 1,
+      name: obj.name,
+      whatsapp: obj.whatsapp,
+      phone: obj.phone,
+      address: obj.address,
+      hours: obj.hours,
+      instagram: obj.instagram,
+      facebook: obj.facebook,
+      tiktok: obj.tiktok
+    };
+    return fetch(sbBase() + "/rest/v1/settings", {
+      method: "POST",
+      headers: sbHeaders({ Prefer: "resolution=merge-duplicates,return=minimal" }),
+      body: JSON.stringify([row])
+    }).then(function (r) {
+      if (!r.ok) {
+        return r.text().then(function (t) {
+          throw new Error("حفظ البيانات فشل (" + r.status + ") " + t.slice(0, 160));
+        });
+      }
+      return true;
+    });
+  }
+
+  $("#sForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var obj = readSettingsForm();
+    if (!obj.name || obj.name.length < 2) { settingsStatus("اكتب اسم المتجر", "err"); return; }
+    if (obj.whatsapp.length < 8) { settingsStatus("رقم الواتساب لازم يكون دولي بدون + (مثال 201094234209)", "err"); return; }
+
+    settings = obj;
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    } catch (err) {
+      settingsStatus("مساحة المتصفح امتلت — مش قادر أحفظ محليًا.", "err");
+      return;
+    }
+
+    if (!sbReady()) {
+      settingsStatus("اتحفظ على المتصفح ده — المتجر هيظهر التغيير على طول (وللزوار بعد ما نوصل Supabase).", "ok");
+      toast("تم حفظ بيانات المتجر");
+      return;
+    }
+
+    settingsStatus("بيحفظ في Supabase…");
+    apiSaveSettings(settings).then(function () {
+      settingsStatus("اتحفظ في Supabase ✅ — المتجر بيتحدّث على طول لكل الزوار.", "ok");
+      toast("تم حفظ بيانات المتجر");
+    }).catch(function (err) {
+      settingsStatus(err.message, "err");
+    });
+  });
+
   /* ---------- التشغيل ---------- */
   function refresh() {
     if (!sbReady()) return Promise.resolve(products);
@@ -763,15 +941,21 @@ create policy "products img insert" on storage.objects for insert with check (bu
 
   function boot() {
     if (sbReady()) {
-      refresh().then(render).catch(function (err) {
-        products = readLocal() || DEFAULTS.slice();
-        render();
-        toast("مش قادر أقرا من Supabase: " + err.message);
+      apiLoadSettings().then(function (row) {
+        if (row) settings = Object.assign({}, DEFAULT_SETTINGS, row);
+      }).catch(function () {}).then(function () {
+        fillSettingsForm();
+        return refresh().then(render).catch(function (err) {
+          products = readLocal() || DEFAULTS.slice();
+          render();
+          toast("مش قادر أقرا من Supabase: " + err.message);
+        });
       });
       return;
     }
-    var local = readLocal();
-    products = local || DEFAULTS.slice();
+    settings = Object.assign({}, DEFAULT_SETTINGS, readLocalSettings() || {});
+    fillSettingsForm();
+    products = readLocal() || DEFAULTS.slice();
     render();
   }
 
