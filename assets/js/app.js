@@ -434,6 +434,115 @@
     });
   }
 
+  /* ---------- بيانات المتجر (اسم / واتساب / عنوان / مواعيد / سوشيال) ---------- */
+  const SETTINGS_KEY = "lumina-settings-v1";
+
+  const DEFAULT_SETTINGS = {
+    name: "لومينا ستور",
+    whatsapp: CFG.WHATSAPP || "201000000000",
+    phone: "",
+    address: "٢٧ شارع سعد زغلول، الإسكندرية",
+    hours: "السبت - الخميس: ١١ ص - ١١ م\nالجمعة: ٢ م - ١١ م",
+    instagram: CFG.INSTAGRAM || "https://instagram.com/lumina.store",
+    facebook: CFG.FACEBOOK || "https://facebook.com/lumina.store",
+    tiktok: CFG.TIKTOK || "https://tiktok.com/@lumina.store"
+  };
+
+  let SETTINGS = Object.assign({}, DEFAULT_SETTINGS);
+
+  function pickSettings(row) {
+    const out = {};
+    ["name", "whatsapp", "phone", "address", "hours", "instagram", "facebook", "tiktok"].forEach(function (k) {
+      if (row[k] !== undefined && row[k] !== null) out[k] = String(row[k]);
+    });
+    return out;
+  }
+
+  function handleOf(url, fallback) {
+    const clean = String(url || "").replace(/\/+$/, "");
+    const last = clean.split("/").pop() || "";
+    if (!last) return fallback;
+    return last.charAt(0) === "@" ? last : "@" + last;
+  }
+
+  function pageNameOf(url, fallback) {
+    const clean = String(url || "").replace(/\/+$/, "");
+    const last = (clean.split("/").pop() || "").replace(/-/g, " ");
+    return last || fallback;
+  }
+
+  function prettyPhone(raw) {
+    const d = String(raw || "").replace(/[^\d]/g, "");
+    if (d.length === 12) return "+" + d.slice(0, 2) + " " + d.slice(2, 5) + " " + d.slice(5, 8) + " " + d.slice(8);
+    if (d.length === 11) return "+" + d.slice(0, 2) + " " + d.slice(2, 5) + " " + d.slice(5, 8) + " " + d.slice(8);
+    return raw ? String(raw) : "";
+  }
+
+  function applySettings() {
+    const s = SETTINGS;
+    STORE.whatsapp = String(s.whatsapp || STORE.whatsapp).replace(/[^\d]/g, "");
+    STORE.instagram = s.instagram || STORE.instagram;
+    STORE.facebook = s.facebook || STORE.facebook;
+    STORE.tiktok = s.tiktok || STORE.tiktok;
+
+    function put(key, value, html) {
+      $$('[data-set="' + key + '"]').forEach(function (el) {
+        if (html) el.innerHTML = value;
+        else el.textContent = value;
+      });
+    }
+
+    put("name", s.name || DEFAULT_SETTINGS.name);
+    put("wa-display", s.phone || prettyPhone(s.whatsapp));
+    put("phone", s.phone || prettyPhone(s.whatsapp));
+    put("address", esc(s.address || ""), true);
+    put("hours", String(s.hours || "").split("\n").map(esc).join("<br>"), true);
+    put("ig", handleOf(s.instagram, "@lumina.store"));
+    put("fb", pageNameOf(s.facebook, "Lumina Store"));
+    put("tt", handleOf(s.tiktok, "@lumina.store"));
+
+    if (s.name) document.title = s.name + " | ملابس رجالي وحريمي وأطفال";
+
+    const map = {
+      whatsapp: "https://wa.me/" + STORE.whatsapp,
+      instagram: STORE.instagram,
+      facebook: STORE.facebook,
+      tiktok: STORE.tiktok
+    };
+    $$("[data-social]").forEach(function (a) {
+      const url = map[a.getAttribute("data-social")];
+      if (url) { a.href = url; a.target = "_blank"; a.rel = "noopener"; }
+    });
+    $$(".fab-wa").forEach(function (fab) {
+      fab.href = "https://wa.me/" + STORE.whatsapp;
+    });
+  }
+
+  function loadSettings() {
+    const apply = function (data) {
+      if (data && typeof data === "object") SETTINGS = Object.assign({}, DEFAULT_SETTINGS, data);
+    };
+
+    if (supabaseReady()) {
+      const base = String(CFG.SUPABASE_URL).replace(/\/+$/, "");
+      return fetch(base + "/rest/v1/settings?select=*&id=eq.1", {
+        headers: {
+          apikey: CFG.SUPABASE_ANON_KEY,
+          Authorization: "Bearer " + CFG.SUPABASE_ANON_KEY
+        },
+        cache: "no-store"
+      })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (rows) {
+          if (Array.isArray(rows) && rows.length) apply(pickSettings(rows[0]));
+        })
+        .catch(function () {});
+    }
+
+    apply(load(SETTINGS_KEY, null));
+    return Promise.resolve();
+  }
+
   /* ---------- تحميل المنتجات ---------- */
   function supabaseReady() {
     return !!(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY);
@@ -485,7 +594,26 @@
       .catch(function () {});
   }
 
+  /* لو الأدمن عدّل في تاب تاني: نحدّث على طول */
+  window.addEventListener("storage", function (e) {
+    if (e.key === SETTINGS_KEY) {
+      SETTINGS = Object.assign({}, DEFAULT_SETTINGS, load(SETTINGS_KEY, null) || {});
+      applySettings();
+    }
+    if (e.key === DRAFT_KEY) {
+      const draft = load(DRAFT_KEY, null);
+      if (Array.isArray(draft)) {
+        PRODUCTS = draft;
+        renderProducts("all");
+        renderBest();
+      }
+    }
+  });
+
   document.addEventListener("DOMContentLoaded", function () {
-    loadProducts().then(init);
+    Promise.all([loadProducts(), loadSettings()]).then(function () {
+      applySettings();
+      init();
+    });
   });
 })();
